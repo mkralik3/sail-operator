@@ -138,6 +138,9 @@ jobs:
       # the catalog under test matches what ships to OperatorHub.
       - name: Generate bundle, bundle image and catalog image
         id: catalog
+        # the build-tools container's default shell is sh, which supports
+        # neither pipefail nor the script's bashisms
+        shell: bash
         env:
           HUB: quay.io/mkralik3
           TAG: ${{ needs.build-push.outputs.tag }}
