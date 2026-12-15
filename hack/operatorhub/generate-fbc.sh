@@ -333,11 +333,16 @@ echo "Validating ${OUTPUT_DIR}/catalog.yaml with ${OPM} ..."
 "${OPM}" validate "${OUTPUT_DIR}"
 
 # Catalog image Dockerfile: the opm base image serves /configs and the label
-# tells OLM where the config is.
+# tells OLM where the config is. --cache-enforce-integrity=false is required:
+# opm serve (>= v1.73.0) enables the cache integrity check by default whenever
+# --cache-dir is set, and a fresh or partially populated cache dir (OLM mounts
+# a new emptyDir per catalog pod) fails that check with a fatal error, so the
+# catalog pod crash-loops forever. With the check off, a missing cache digest
+# means the cache is rebuilt from the image content.
 cat > "${OUTPUT_DIR}/catalog.Dockerfile" <<EOF
 FROM ${OPM_BASE_IMAGE}
 ENTRYPOINT ["/bin/opm"]
-CMD ["serve", "/configs", "--cache-dir=/tmp/cache"]
+CMD ["serve", "/configs", "--cache-dir=/tmp/cache", "--cache-enforce-integrity=false"]
 LABEL operators.operatorframework.io.index.configs.v1=/configs
 ADD catalog.yaml /configs/index.yaml
 EOF
