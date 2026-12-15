@@ -301,7 +301,7 @@ run_e2e() {
     -v "${HOME}/.kube":/root/.kube \
     -v "${artifacts_dir}":/tmp/artifacts \
     -e KUBECONFIG=/root/.kube/config \
-    -e HUB=quay.io/sail-dev \
+    -e HUB=quay.io/mkralik3 \
     -e TAG="${operator_tag}" \
     -e CI=true \
     -e BUILD_WITH_CONTAINER=0 \
