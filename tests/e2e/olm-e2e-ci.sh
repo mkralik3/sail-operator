@@ -335,10 +335,14 @@ run_e2e() {
 
 # Tier -> ginkgo label filter. smoke matches the smoke tier of crc-e2e-ci.sh:
 # basic mesh installation and reconciliation against the OLM-deployed
-# operator.
+# operator. Unlike crc-e2e-ci.sh (main-only), this workflow also runs from
+# release branches, whose specs predate the 'crc' label, so the filter selects
+# the same three suites (operator, sidecar, ambient) by their stable labels;
+# on main this is the same set as 'crc && smoke' (the only crc-labeled smoke
+# specs), and monitoring smoke is excluded on both.
 case "${tier}" in
   smoke)
-    filter='crc && smoke && !tls-profile'
+    filter='smoke && (operator || sidecar || ambient) && !tls-profile'
     ;;
   *)
     echo "ERROR: unknown tier '${tier}' (supported: smoke)" >&2
