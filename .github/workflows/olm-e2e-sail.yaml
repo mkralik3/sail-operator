@@ -91,7 +91,7 @@ jobs:
         id: build
         shell: bash
         env:
-          HUB: quay.io/sail-dev
+          HUB: quay.io/mkralik3
           BUILD_WITH_CONTAINER: "0"
         run: |
           git config --global --add safe.directory "${GITHUB_WORKSPACE}"
@@ -136,7 +136,7 @@ jobs:
       - name: Generate bundle, bundle image and catalog image
         id: catalog
         env:
-          HUB: quay.io/sail-dev
+          HUB: quay.io/mkralik3
           TAG: ${{ needs.build-push.outputs.tag }}
           USE_IMAGE_DIGESTS: "true"
           BUILD_WITH_CONTAINER: "0"
