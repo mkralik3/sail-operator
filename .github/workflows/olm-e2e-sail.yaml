@@ -18,6 +18,11 @@ name: olm-e2e-sail
 # PREVIOUS_VERSION, so only a fresh install is tested there).
 #
 # Requires secrets: CRC_PULL_SECRET, QUAY_USER, QUAY_PWD.
+#
+# Dispatch inputs: test_tier (coverage tier), test_upgrade (test the upgrade
+# path), release_phase — "pre-release" (default) fails if the bundle version
+# is already in the community catalog; "after-release" tolerates a published
+# version for re-runs of a shipped release.
 
 on:
   workflow_dispatch:
@@ -34,6 +39,14 @@ on:
         required: false
         default: true
         type: boolean
+      release_phase:
+        description: pre-release = fail if the bundle version is already in the community catalog; after-release = tolerate a published version (re-run of a shipped release)
+        required: true
+        default: pre-release
+        type: choice
+        options:
+          - pre-release
+          - after-release
 
 permissions:
   contents: read
@@ -147,6 +160,7 @@ jobs:
           USE_IMAGE_DIGESTS: "true"
           BUILD_WITH_CONTAINER: "0"
           TEST_UPGRADE: ${{ inputs.test_upgrade }}
+          RELEASE_PHASE: ${{ inputs.release_phase || 'pre-release' }}
         run: |
           set -euo pipefail
 
@@ -229,6 +243,9 @@ jobs:
           fi
           if [[ -n "${DEFAULT_CHANNEL}" && "${DEFAULT_CHANNEL}" != "null" ]]; then
             args+=(--default-channel "${DEFAULT_CHANNEL}")
+          fi
+          if [[ "${RELEASE_PHASE}" == "pre-release" ]]; then
+            args+=(--require-unpublished)
           fi
           ./hack/operatorhub/generate-fbc.sh "${args[@]}"
 
